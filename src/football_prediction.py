@@ -22,6 +22,18 @@ df2 = df2[df1.columns]
 combined_df = pd.concat([df1,df2], ignore_index=True)
 combined_df['Date'] = pd.to_datetime(combined_df['Date'],dayfirst=True)
 combined_df = combined_df.sort_values('Date').reset_index(drop=True)
-print('df1',df1)
-print('df2',df2)
-print('c',combined_df)
+#print('df1',df1)
+#print('df2',df2)
+df_columns = pd.Series(combined_df.columns) 
+#print(df_columns.values.head(40))
+
+cols_to_use = ['Date','Time','HomeTeam','AwayTeam','FTHG',
+               'FTAG','FTR','HTHG','HTAG','HTR','HS','AS','HST','AST','HF',
+               'AF','HC','AC','HY','AY','HR','AR'
+]
+
+data = combined_df[cols_to_use]
+print(data.info())
+
+
+
