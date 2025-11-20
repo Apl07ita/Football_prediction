@@ -33,7 +33,14 @@ cols_to_use = ['Date','Time','HomeTeam','AwayTeam','FTHG',
 ]
 
 data = combined_df[cols_to_use]
-print(data.info())
+#print(data.info())
 
+data['hour'] = data['Time'].str.replace(':.+','',regex=True).astype(int)
+data['day'] = data['Date'].dt.dayofweek
+data['month'] = data['Date'].dt.month
+data['year'] = data['Date'].dt.year
+data['weekdays']= data['Date'].dt.weekday
+data['season'] = data['Date'].dt.year.astype(str) + '/' + (data['Date'].dt.year + 1).astype(str)
+print(data.head(10))
 
 
