@@ -41,6 +41,48 @@ data['month'] = data['Date'].dt.month
 data['year'] = data['Date'].dt.year
 data['weekdays']= data['Date'].dt.weekday
 data['season'] = data['Date'].dt.year.astype(str) + '/' + (data['Date'].dt.year + 1).astype(str)
-print(data.head(10))
+
+
+from sklearn.preprocessing import LabelEncoder 
+
+le =  LabelEncoder()
+data['Hometeam_enc'] = le.fit_transform(data['HomeTeam'])
+data['Awayteam_enc'] = le.fit_transform(data['AwayTeam']) 
+
+data['GoalDiff'] = data['FTHG'] - data['FTAG']
+data['isHomeWin'] = (data['GoalDiff'] > 0).astype(int)
+data['isAwayWin'] = (data['GoalDiff']< 0).astype(int)
+data['isDraw'] = (data['GoalDiff'] == 0).astype(int)
+print(data['HomeTeam'].unique())
+
+data['Target3'] = data['FTR'].map({'H': 0,'D': 1, 'A': 2})
+data['TotalShots'] = data['HS'] +  data['AS']
+data['TotalShotsonTarget']  = data['HST'] +  data['AST']
+data['ShotDiff'] = data['HS'] - data['AS']
+print(data['GoalDiff'])
+
+df = data.copy()
+
+home_df = pd.DataFrame({'team': df['HomeTeam'],
+    'opponent': df['AwayTeam'],
+    'date': df['Date'],
+    'goals_for': df['FTHG'],
+    'goals_against' : df['FTAG'],
+    'is_home': 1}   
+)
+
+away_df = pd.DataFrame({'team': df['AwayTeam'],
+     'opponent': df['HomeTeam'],
+     'date': df['Date'],
+     'goals_for': df['FTAG'],
+     'goals_against': df['FTHG'],
+     'is_home': 0
+})
+
+team_df = pd.concat([home_df, away_df], ignore_index=True)
+team_df = team_df.sort_values('date')
+print(team_df)
+
+
 
 
