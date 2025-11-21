@@ -96,20 +96,20 @@ def match_result(row):
 team_df['results'] = team_df.apply(match_result,axis=1)
 
 team_df['rolling_win_rate_5'] = (team_df.groupby('team')['results']
-                                 .transform(lambda x:(x==2).rolling(5,closed='left').mean()))
+                                 .transform(lambda x:(x==2).shift(1).rolling(5,closed='left').mean()))
 
 team_df['rolling_draw_rate_5'] = (team_df.groupby('team')['results']
-                                 .transform(lambda x:(x==1).rolling(5,closed='left').mean()))
+                                 .transform(lambda x:(x==1).shift(1).rolling(5,closed='left').mean()))
 
 team_df['rolling_loss_rate_5'] = (team_df.groupby('team')['results']
-                                 .transform(lambda x:(x==0).rolling(5,closed='left').mean()))
+                                 .transform(lambda x:(x==0).shift(1).rolling(5,closed='left').mean()))
 
 team_df['rolling_goals_for_5'] =  (
-    team_df.groupby('team')['goals_for'].transform(lambda x:  x.rolling(5,closed='left').mean())
+    team_df.groupby('team')['goals_for'].shift(1).transform(lambda x:  x.rolling(5,closed='left').mean())
 )
 
 team_df['rolling_goals_against_5'] =  (
-    team_df.groupby('team')['goals_against'].transform(lambda x:  x.rolling(5,closed='left').mean())
+    team_df.groupby('team')['goals_against'].shift(1).transform(lambda x:  x.rolling(5,closed='left').mean())
 )
 
 final = df.merge(team_df.add_prefix('home_'),left_on=['HomeTeam','Date'],right_on=['home_team','home_date']).merge(
@@ -118,11 +118,13 @@ final = df.merge(team_df.add_prefix('home_'),left_on=['HomeTeam','Date'],right_o
 )
 
 final = final.sort_values('Date')
-final.drop(columns=['Date','Time'],inplace=True)
+final.drop(columns=['Date','Time','FTR','isHomeWin','isAwayWin','isDraw','HomeTeam','AwayTeam',
+                    'home_results','away_results','home_team','away_opponent','home_opponent','away_team'],inplace=True)
 print(final.head(20))
 final.drop(columns=['home_date','away_date'],inplace=True)
+final.dropna(inplace=True)
 
-final = pd.get_dummies(final,drop_first=True)
+#final['season'] = pd.get_dummies(final['season'],drop_first=True)
 
 # Train_test_split
 train_size = int(0.8 * len(final))
@@ -176,6 +178,12 @@ y_pred = best_model.predict(x_test)
 y_pred_proba = best_model.predict_proba(x_test)
 
 print(classification_report(y_test,y_pred))
+print(random_search.best_params_)
+
+cols = pd.Series(final.columns)
+print(cols.head(60))
+print(final.iloc[:,46:])
+
 
 
 
