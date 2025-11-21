@@ -170,7 +170,7 @@ random_search.fit(x_train,y_train)
 
 
 best_model = random_search.best_estimator_
-best_model.fit(x_train,x_test)
+best_model.fit(x_train,y_train)
 
 y_pred = best_model.predict(x_test)
 y_pred_proba = best_model.predict_proba(x_test)
