@@ -58,6 +58,12 @@ def add_rolling_features(df:pd.DataFrame,window=5) -> pd.DataFrame:
       df= df.fillna(0)
       df = df.drop(columns=['home_goals_scored','home_goals_conceded','home_points','away_goals_scored',
                             'away_goals_conceded','away_points'])
+      
+      def encoder(df:pd.DataFrame)-> pd.DataFrame:
+            from sklearn.preprocessing import LabelEncoder
+            le = LabelEncoder()
+            df['HomeTeam_enc'] = le.fit_transform(df['HomeTeam'])
+            df['AwayTeam_enc'] = le.fit_transform(df['AwayTeam'])
       return df 
 
 
