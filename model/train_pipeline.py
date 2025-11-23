@@ -5,11 +5,12 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier 
+import os 
 
 train_season_paths = ['data/E0 (1).csv','data/E0 (2).csv']
 test_season_path = ['data/E0.csv']
 
-def train(train_season_paths,test_season_path,save_path='model/model.0.1.pkl'):
+def train(train_season_paths,test_season_path,save_path= os.path.join('model','model.pkl')):
 
     df_train = pd.concat([pd.read_csv(p) for p in  train_season_paths],ignore_index=True)
     df_test = pd.read_csv(test_season_path)
