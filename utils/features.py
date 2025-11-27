@@ -38,7 +38,7 @@ def add_rolling_features(df:pd.DataFrame,window=5) -> pd.DataFrame:
 
 
       df['away_goals_scored'] = df['FTAG']
-      df['away_goals_scored'] = df['FTHG']
+      df['away_goals_conceded'] = df['FTHG']
       df['away_points'] = df.apply(lambda r: 3 if r['FTAG']> r['FTHG']
                             else 1 if r['FTAG']==r['FTHG'] else 0, axis=1)
       away_roll = df.groupby('AwayTeam').rolling(window,on='Date').agg({
@@ -58,13 +58,13 @@ def add_rolling_features(df:pd.DataFrame,window=5) -> pd.DataFrame:
       df= df.fillna(0)
       df = df.drop(columns=['home_goals_scored','home_goals_conceded','home_points','away_goals_scored',
                             'away_goals_conceded','away_points'])
-      
-      def encoder(df:pd.DataFrame)-> pd.DataFrame:
-            from sklearn.preprocessing import LabelEncoder
-            le = LabelEncoder()
-            df['HomeTeam_enc'] = le.fit_transform(df['HomeTeam'])
-            df['AwayTeam_enc'] = le.fit_transform(df['AwayTeam'])
       return df 
+      
+def encoder(df:pd.DataFrame)-> pd.DataFrame:
+            home_dummies = pd.get_dummies(df['HomeTeam'],prefix='home').astype(int)
+            away_dummies = pd.get_dummies(df['AwayTeam'], prefix='away').astype(int)
+            df_dummies = pd.concat([df,home_dummies,away_dummies],axis=1)
+            return df_dummies
 
 
 

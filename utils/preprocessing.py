@@ -36,7 +36,7 @@ def prepare_dataset(df:pd.DataFrame,rolling_window=5,feature_columns=None)-> pd.
         df['results'] = df.apply(lambda row: 1 if row['FTHG'] > row['FTAG']
                                   else 2 if row['FTAG'] > row['FTHG'] else 0, axis=1)
         
-    leak_cols = ['FTHG','FTAG','FTR','HTHG','HTAG','HTR','Referee',]
+    leak_cols = ['AwayTeam','HomeTeam','FTHG','FTAG','FTR','HTHG','HTAG','HTR','Referee','Date','Time']
     df = df.drop(columns=[c for c in leak_cols if c in df.columns])
 
     if feature_columns is not None:

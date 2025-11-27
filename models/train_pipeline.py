@@ -1,6 +1,9 @@
+print('>>> train.py has loaded ')
+
 import pandas as pd 
 import joblib
 from utils.preprocessing import prepare_dataset
+#from utils.features import add_rolling_features, add_static_features
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
@@ -8,13 +11,13 @@ from xgboost import XGBClassifier
 import os 
 
 train_season_paths = ['data/E0 (1).csv','data/E0 (2).csv']
-test_season_path = ['data/E0.csv']
+test_season_path = 'data/E0.csv'
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODEL_DIR = os.path.join(BASE_DIR,'models')
 MODEL_PATH = os.path.join(MODEL_DIR, 'model.pkl')
 
-def train(train_season_paths,test_season_path,save_path= MODEL_PATH):
+def train(train_season_paths=train_season_paths,test_season_path=test_season_path,save_path= MODEL_PATH):
 
     df_train = pd.concat([pd.read_csv(p) for p in  train_season_paths],ignore_index=True)
     df_test = pd.read_csv(test_season_path)
@@ -50,3 +53,8 @@ def train(train_season_paths,test_season_path,save_path= MODEL_PATH):
     print(f'model saved to {save_path}')
     
     return model, x_test , y_test
+
+if __name__  == '__main__':
+        train()
+
+print('>>> END REACHED ')
