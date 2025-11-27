@@ -3,11 +3,13 @@ print('>>> train.py has loaded ')
 import pandas as pd 
 import joblib
 from utils.preprocessing import prepare_dataset
-#from utils.features import add_rolling_features, add_static_features
+#from utils.features import add_rolling
+#_features, add_static_features
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
 from xgboost import XGBClassifier 
+from sklearn.metrics import classification_report
 import os 
 
 train_season_paths = ['data/E0 (1).csv','data/E0 (2).csv']
@@ -28,10 +30,17 @@ def train(train_season_paths=train_season_paths,test_season_path=test_season_pat
     df_train = prepare_dataset(df_train,feature_columns=feature_columns)
     df_test = prepare_dataset(df_test,feature_columns=feature_columns)
 
+    N = len(df_train)
+    train_size = int(0.8 * N)
+    
+
     target_col = 'results'
 
-    x_train = df_train.drop(columns=target_col)
-    y_train =  df_train[target_col]
+    x = df_train.drop(columns=target_col)
+    y =  df_train[target_col]
+
+    x_train, x_val = x[:train_size], x[train_size:]
+    y_train, y_val = y[:train_size], y[train_size:]
 
     x_test = df_test.drop(columns=target_col)
     y_test = df_test[target_col]
@@ -52,7 +61,26 @@ def train(train_season_paths=train_season_paths,test_season_path=test_season_pat
     joblib.dump(model,save_path)
     print(f'model saved to {save_path}')
     
-    return model, x_test , y_test
+    return model, x_test , y_test , x_val , y_val
+
+
+def evaluate_model(model,x_val, y_val):
+      y_pred_val = model.predict(x_val)
+      val_metrics = classification_report(y_val,y_pred_val) 
+      return val_metrics 
+      
+def test(model,x_test,y_test):
+      y_pred_test = model.predict(x_test)
+      test_metrics = classification_report(y_test,y_pred_test)
+      return test_metrics
+
+model, x_test, y_test , x_val, y_val = train()
+metrics = evaluate_model(model, x_val, y_val)
+metrics_2 = test(model,x_test,y_test)
+
+
+print('Validation_merics',metrics)
+print('Test Metrics',metrics_2)
 
 if __name__  == '__main__':
         train()
