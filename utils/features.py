@@ -1,4 +1,6 @@
 import pandas as pd 
+from sklearn.preprocessing import LabelEncoder
+import joblib
 
 def add_static_features(df:pd.DataFrame) -> pd.DataFrame:
      df['daysofweek'] = df['Date'].dt.weekday
@@ -61,10 +63,14 @@ def add_rolling_features(df:pd.DataFrame,window=5) -> pd.DataFrame:
       return df 
       
 def encoder(df:pd.DataFrame)-> pd.DataFrame:
-            home_dummies = pd.get_dummies(df['HomeTeam'],prefix='home').astype(int)
-            away_dummies = pd.get_dummies(df['AwayTeam'], prefix='away').astype(int)
-            df_dummies = pd.concat([df,home_dummies,away_dummies],axis=1)
-            return df_dummies
+            le_home = LabelEncoder()
+            le_away = LabelEncoder()
+            df['HomeTeam_enc'] = le_home.fit_transform(df['HomeTeam'])
+            df['AwayTeam_enc'] = le_away.fit_transform(df['AwayTeam'])
+
+            joblib.dump(le_home, 'le_home.pkl')
+            joblib.dump(le_away, 'le_away.pkl')
+            return df
 
 
 

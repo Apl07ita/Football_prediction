@@ -53,7 +53,8 @@ def train(train_season_paths=train_season_paths,test_season_path=test_season_pat
         colsample_bytree =0.8,
         objective = 'multi:softprob',
         num_class = 3,
-        eval_metric =  'mlogloss'
+        eval_metric =  'mlogloss',
+        scale_weight_pos = {0: 3.0, 1: 1.0, 2: 1.5}
     )
 
     model.fit(x_train,y_train)
