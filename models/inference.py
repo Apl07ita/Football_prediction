@@ -34,8 +34,10 @@ def predict_match(home_team: str, away_team: str):
         raise ValueError('Team name not recognized by encoders . Check spelling')
     print('>>>>>>PASSED')
 
-    if 'result' in row.columns:
-        row = row.drop(columns=['result'])
+
+    
+    if 'results'  in row.columns:
+        row = row.drop(columns=['results'])
 
     pred = model.predict(row)[0]
     proba = model.predict_proba(row)[0]
@@ -44,10 +46,8 @@ def predict_match(home_team: str, away_team: str):
 
 
 if __name__ == '__main__':
-    pred, probs = predict_match('Wolves','Man City')
+    pred, probs = predict_match('Man United', 'Arsenal')
 print(pred , probs)
-
-      
    
 
 

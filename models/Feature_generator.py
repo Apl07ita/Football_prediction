@@ -1,7 +1,7 @@
 import pandas as pd 
 from utils.preprocessing import prepare_dataset
 print('>>>> STARTING')
-def compute_features(df):
+def compute_features(df, feature_columns=None):
     df['Date'] = pd.to_datetime(df['Date'],errors='coerce')
     df['daysofweek'] = df['Date'].dt.weekday 
     df['month'] = df['Date'].dt.month
@@ -58,10 +58,11 @@ def compute_features(df):
                             'away_goals_conceded','away_points'])
     print('>>>>>> PASSED')
     feature_column = [
-        'HomeTeam','AwayTeam','daysofweek','month','year','hour','home_last_played',
+        'HomeTeam','AwayTeam','HS','AS','HST','AST','HF','AF','HC','AC','HY','AY','HR','AR',
+        'daysofweek','month','year','hour','home_last_played',
         'away_last_played','home_avg_goals_scored','home_avg_goals_conceded',
         'home_form_points','away_avg_goals_scored', 'away_avg_goals_conceded',
-        'away_form_points','HS','AS','HST','AST','HF','AF','HC','AC','HY','AY','HR','AR'
+        'away_form_points'
     ]
     
     df = df[feature_column].fillna(0)
@@ -74,7 +75,7 @@ feature_columns = ['Date','Time','HomeTeam','AwayTeam','FTHG','FTAG','FTR','HTHG
 def generate_feature_dataset(raw_data_path,output_path='data/match_features.csv'):
    
     df = pd.read_csv(raw_data_path)
-    df = prepare_dataset(df, feature_columns)
+    df = compute_features(df)
     print('>>>>>. PASSED')
     df.to_csv(output_path,index=False)
     print(f'Feature dataset saved to {output_path}')

@@ -65,8 +65,8 @@ def add_rolling_features(df:pd.DataFrame,window=5) -> pd.DataFrame:
 def encoder(df:pd.DataFrame)-> pd.DataFrame:
             le_home = LabelEncoder()
             le_away = LabelEncoder()
-            df['HomeTeam_enc'] = le_home.fit_transform(df['HomeTeam'])
-            df['AwayTeam_enc'] = le_away.fit_transform(df['AwayTeam'])
+            df['HomeTeam'] = le_home.fit_transform(df['HomeTeam'])
+            df['AwayTeam'] = le_away.fit_transform(df['AwayTeam'])
             
             joblib.dump(le_home, 'le_home.pkl')
             joblib.dump(le_away, 'le_away.pkl')

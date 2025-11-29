@@ -2,9 +2,8 @@ print('>>> train.py has loaded ')
 
 import pandas as pd 
 import joblib
-from utils.preprocessing import prepare_dataset
-#from utils.features import add_rolling
-#_features, add_static_features
+from utils.preprocessing import clean_matches
+from utils.features import add_rolling_features, add_static_features, encoder
 from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
@@ -24,11 +23,28 @@ def train(train_season_paths=train_season_paths,test_season_path=test_season_pat
     df_train = pd.concat([pd.read_csv(p) for p in  train_season_paths],ignore_index=True)
     df_test = pd.read_csv(test_season_path)
 
-    feature_columns = ['Date','Time','HomeTeam','AwayTeam','FTHG','FTAG','FTR','HTHG','HTAG','HTR'
-                       ,'Referee','HS','AS','HST','AST','HF','AF','HC','AC','HY','AY','HR','AR']
+    df_train = clean_matches(df_train)
+    print(df_train.head())
 
-    df_train = prepare_dataset(df_train,feature_columns=feature_columns)
-    df_test = prepare_dataset(df_test,feature_columns=feature_columns)
+    df_train = add_static_features(df_train)
+    print(df_train.head())
+
+    df_train = add_rolling_features(df_train)
+    print(df_train.head())
+
+    df_train =  encoder(df_train)
+    print(df_train.columns)
+    
+    df_test = clean_matches(df_train)
+    df_test = add_static_features(df_test)
+    df_test = add_rolling_features(df_test)
+    df_test= encoder(df_test)
+
+    leak_cols = ['FTHG','FTAG','FTR','HTHG','HTAG','HTR','Referee','Date','Time']
+    df_train = df_train.drop(columns=[c for c in leak_cols if c in df_test.columns])
+    df_test = df_test.drop(columns=[c for c in leak_cols if c in df_test.columns])
+
+    print(df_test.shape)
 
     N = len(df_train)
     train_size = int(0.8 * N)
@@ -38,6 +54,8 @@ def train(train_season_paths=train_season_paths,test_season_path=test_season_pat
 
     x = df_train.drop(columns=target_col)
     y =  df_train[target_col]
+
+    print(x)
 
     x_train, x_val = x[:train_size], x[train_size:]
     y_train, y_val = y[:train_size], y[train_size:]
@@ -54,7 +72,8 @@ def train(train_season_paths=train_season_paths,test_season_path=test_season_pat
         objective = 'multi:softprob',
         num_class = 3,
         eval_metric =  'mlogloss',
-        scale_weight_pos = {0: 3.0, 1: 1.0, 2: 1.5}
+        scale_weight_pos = {0: 3.0, 1: 1.0, 2: 1.5},
+        enable_categorical = True
     )
 
     model.fit(x_train,y_train)
@@ -87,3 +106,5 @@ if __name__  == '__main__':
         train()
 
 print('>>> END REACHED ')
+
+
