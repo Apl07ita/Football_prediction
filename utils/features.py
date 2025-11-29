@@ -22,7 +22,7 @@ def add_rolling_features(df:pd.DataFrame,window=5) -> pd.DataFrame:
       df['home_goals_conceded'] = df['FTAG']
       df['home_points'] = df.apply(lambda r: 3 if r['FTHG']> r['FTAG']
                             else 1 if r['FTHG']==r['FTAG'] else 0, axis=1)
-      home_roll = df.groupby('HomeTeam').rolling(window,on='Date').agg({
+      home_roll = df.groupby('HomeTeam').rolling(5,on='Date').agg({
                   'home_goals_scored':'mean',
                   'home_goals_conceded':'mean',
                   'home_points':'mean'
@@ -43,7 +43,7 @@ def add_rolling_features(df:pd.DataFrame,window=5) -> pd.DataFrame:
       df['away_goals_conceded'] = df['FTHG']
       df['away_points'] = df.apply(lambda r: 3 if r['FTAG']> r['FTHG']
                             else 1 if r['FTAG']==r['FTHG'] else 0, axis=1)
-      away_roll = df.groupby('AwayTeam').rolling(window,on='Date').agg({
+      away_roll = df.groupby('AwayTeam').rolling(5,on='Date').agg({
                   'away_goals_scored':'mean',
                   'away_goals_conceded':'mean',
                   'away_points':'mean'
@@ -67,7 +67,7 @@ def encoder(df:pd.DataFrame)-> pd.DataFrame:
             le_away = LabelEncoder()
             df['HomeTeam_enc'] = le_home.fit_transform(df['HomeTeam'])
             df['AwayTeam_enc'] = le_away.fit_transform(df['AwayTeam'])
-
+            
             joblib.dump(le_home, 'le_home.pkl')
             joblib.dump(le_away, 'le_away.pkl')
             return df
