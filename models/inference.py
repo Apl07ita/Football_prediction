@@ -46,8 +46,8 @@ def predict_match(home_team: str, away_team: str):
 
 
 if __name__ == '__main__':
-    pred, probs = predict_match('Man United', 'Arsenal')
-print(pred , probs)
+    pred, probs = predict_match('Chelsea', 'Arsenal')
+print(pred , probs)  
    
 
 

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Match Prediction</title>
+        <style>
+            body {
+                font-family: Arial , sans-serif;
+                margin: 40px;
+                background: #f4f4f4;
+            }
+            .card {
+                background: white;
+                padding: 25px;
+                border-radius: 10px;
+                width: 400px;
+                margin: auto;
+                box-shadow: 0 4px 12px
+                rgba(0,0,00.1);
+            }
+            h2 { text-align: center;}
+            .prob {margin:10px 0 ; font-size:18px;}
+            .pred { margin-top: 20px;
+            font-weight: bold; font-size: 20px; text-align: center;}
+        </style>
+    </head>
+     <body>
+        
+        <div class="card">
+            <h2>{{ home }} vs {{ away }}</h2>
+
+            <div class ='prob'> Home win: {{home_prob}}%</div>
+            <div class ='prob'> Draw: {{draw_prob}}%</div>
+            <div class ='prob'> Away win: {{away_prob}}%</div>
+            <div class ='pred'> Final Prediction: {{pred_text}}%</div>
+        </div>
+        
+     </body>
+</html>

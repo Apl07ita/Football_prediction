@@ -69,12 +69,12 @@ def compute_features(df, feature_columns=None):
     return df 
 
 
-raw_data_path = 'data/E0.csv'
+raw_data_path = ['data/E0.csv', 'data/E0 (1).csv','data/E0 (2).csv']
 feature_columns = ['Date','Time','HomeTeam','AwayTeam','FTHG','FTAG','FTR','HTHG','HTAG','HTR'
                        ,'Referee','HS','AS','HST','AST','HF','AF','HC','AC','HY','AY','HR','AR']
 def generate_feature_dataset(raw_data_path,output_path='data/match_features.csv'):
    
-    df = pd.read_csv(raw_data_path)
+    df = pd.concat([pd.read_csv(p) for p in  raw_data_path],ignore_index=True)
     df = compute_features(df)
     print('>>>>>. PASSED')
     df.to_csv(output_path,index=False)
