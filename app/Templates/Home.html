@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Premier league predictor</title>
+    </head>
+    <body>
+        <h1>Premier League Match prediction</h1>
+        <form action="/predict" method="get">
+            <label>Home Team:</label>
+            <select name="home_team">
+                {% for t in teams %}
+                <option value="{{t}}">{{t}}</option>
+                 {% endfor %}
+            </select>
+            <br><br>
+
+            <label>Away Team:</label>
+            <select name="away_team">
+                {% for t in teams %}
+                <option value="{{t}}">{{t}}</option>
+                 {% endfor %}
+            </select>
+            <br><br>
+            <button type="submit">Predict</button>
+
+        </form>
+    </body>
+    
+</html>

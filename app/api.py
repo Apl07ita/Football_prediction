@@ -19,7 +19,8 @@ df = pd.read_csv('data/match_features.csv')
 
 @app.get('/', response_class=HTMLResponse)
 def home(request:Request):
-    return templates.TemplateResponse('results.html',{'request': request})
+    teams = sorted(df['HomeTeam'].unique())
+    return templates.TemplateResponse('Home.html',{'request': request, 'teams': teams})
 
 
 
@@ -48,7 +49,7 @@ def predict(request:Request,home_team:str, away_team:str):
 
     mapping = {0:'Draw',1: 'Home Win', 2:'Away win'}
 
-    pred_text = mapping[pred]
+    
 
     return templates.TemplateResponse('results.html',
                                     {
@@ -58,7 +59,7 @@ def predict(request:Request,home_team:str, away_team:str):
             'home_prob': home_prob,
             'draw_prob': draw_prob,
             'away_prob': away_prob,
-            'prediction': pred_text
-        }  ) 
+            'prediction': mapping[pred]
+        } ) 
 
 
